@@ -1,0 +1,49 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+model Email {
+  id          String   @id @default(cuid())
+  gmailId     String   @unique
+  threadId    String
+  sender      String
+  subject     String
+  snippet     String
+  body        String
+  receivedAt  DateTime
+
+  summary     Summary?
+
+  createdAt   DateTime @default(now())
+}
+
+model Summary {
+  id          String   @id @default(cuid())
+  emailId     String   @unique
+  summaryText String
+  urgency     String
+  actionItems Json
+
+  email       Email    @relation(fields: [emailId], references: [id])
+}
+
+model GoogleToken {
+  id           String   @id @default(cuid())
+  provider     String   @unique @default("google")
+  accessToken  String
+  refreshToken String?
+  scope        String?
+  tokenType    String?
+  expiryDate   BigInt?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+datasource db {
+  provider = "postgresql"
+}
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
